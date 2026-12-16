@@ -914,7 +914,7 @@ main() {
   done
 
   case "$action" in
-    ""|install_binary|install_docker|upgrade|uninstall_binary|uninstall_docker)
+    ""|install_binary|install_docker|upgrade|uninstall_binary|uninstall_docker|restart_panel)
       check_platform
       check_root
       ;;
