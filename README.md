@@ -50,9 +50,12 @@ NB面板 是一个轻量级隧道管理面板，**Go 后端 + React 前端 + SQL
 ### Linux 一键安装
 
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/lima-droid/NB-Panel/main/scripts/install.sh)
-# 或仅安装了 curl 时：
-bash <(curl -fsSL https://raw.githubusercontent.com/lima-droid/NB-Panel/main/scripts/install.sh)
+# 已安装 curl
+sudo bash <(curl -fsSL https://raw.githubusercontent.com/lima-droid/NB-Panel/main/scripts/install.sh)
+
+# 仅有 wget 时，先落盘再执行，避免下载失败被静默忽略
+wget -qO /tmp/nbpanel-install.sh https://raw.githubusercontent.com/lima-droid/NB-Panel/main/scripts/install.sh \
+  && sudo bash /tmp/nbpanel-install.sh
 ```
 
 二进制（systemd）方式在运行时获取并拉取上游 **NodePassDash** 最新官方发布包（静态编译，自动匹配架构），Docker 方式使用本仓库镜像；下载的安装包会校验 SHA256。
@@ -84,9 +87,27 @@ docker run -d --name nbpanel --restart=always -p 4000:4000 \
 | `-R, --remove-docker` | 卸载 Docker 版 |
 | `-s, --status` | 查看状态 |
 | `-l, --logs` | 查看日志 |
+| `-k, --restart` | 重启服务 |
+| `-y, --yes` | 免交互确认，用于无人值守安装 |
+| `--port <端口>` | 指定监听端口（默认 4000） |
+| `--data-dir <目录>` | 指定数据目录，仅 Docker（默认 `/opt/nbpanel-data`） |
+| `--cert <路径>` | TLS 证书，仅二进制，须与 `--key` 同时提供 |
+| `--key <路径>` | TLS 私钥，仅二进制 |
 | `-h, --help` | 显示帮助 |
 
 无参数运行进入交互菜单。
+
+无人值守安装（自动化脚本 / CI）：
+
+```bash
+# 二进制
+curl -fsSL https://raw.githubusercontent.com/lima-droid/NB-Panel/main/scripts/install.sh | sudo bash -s -- -y -b --port 4000
+
+# Docker
+curl -fsSL https://raw.githubusercontent.com/lima-droid/NB-Panel/main/scripts/install.sh | sudo bash -s -- -y -d --port 4000 --data-dir /opt/nbpanel-data
+```
+
+非交互环境必须带 `-y` 并显式给出端口与目录，否则脚本直接报错退出，不会读取标准输入。
 
 ---
 
