@@ -89,7 +89,7 @@ docker run -d --name nbpanel --restart=always -p 4000:4000 \
 | `-l, --logs` | 查看日志 |
 | `-k, --restart` | 重启服务 |
 | `-y, --yes` | 免交互确认，用于无人值守安装 |
-| `--port <端口>` | 指定监听端口（默认 4000） |
+| `--port <端口>` | 指定监听端口（默认 4000）；低于 1024 时自动为服务授予 `CAP_NET_BIND_SERVICE` |
 | `--data-dir <目录>` | 指定数据目录，仅 Docker（默认 `/opt/nbpanel-data`） |
 | `--cert <路径>` | TLS 证书，仅二进制，须与 `--key` 同时提供 |
 | `--key <路径>` | TLS 私钥，仅二进制 |

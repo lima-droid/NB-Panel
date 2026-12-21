@@ -368,6 +368,30 @@ wait_container() {
   return 1
 }
 
+# 非 root 服务绑定 1024 以下端口需要 CAP_NET_BIND_SERVICE，用 drop-in 授予
+ensure_low_port_caps() {
+  local unit="/etc/systemd/system/${SERVICE_NAME}.service"
+  local dropdir="/etc/systemd/system/${SERVICE_NAME}.service.d"
+  local dropfile="${dropdir}/bind-low-port.conf"
+  local unit_port
+
+  unit_port=$(sed -n 's/.*--port \([0-9][0-9]*\).*/\1/p' "$unit" 2>/dev/null | head -n 1)
+  [[ -n "$unit_port" ]] || return 0
+  if (( unit_port >= 1024 )); then
+    return 0
+  fi
+  [[ -f "$dropfile" ]] && return 0
+
+  mkdir -p "$dropdir"
+  {
+    printf '[Service]\n'
+    printf 'AmbientCapabilities=CAP_NET_BIND_SERVICE\n'
+    printf 'CapabilityBoundingSet=CAP_NET_BIND_SERVICE\n'
+  } > "$dropfile"
+  chmod 644 "$dropfile"
+  systemctl daemon-reload
+}
+
 # ---------- 二进制安装 ----------
 install_binary() {
   have systemctl || err "当前系统没有 systemd，请改用 Docker 安装"
@@ -473,6 +497,7 @@ PrivateTmp=yes
 WantedBy=multi-user.target
 EOF
 
+  ensure_low_port_caps
   systemctl daemon-reload
   systemctl enable --quiet "$SERVICE_NAME"
   systemctl start "$SERVICE_NAME" || true
@@ -516,6 +541,7 @@ upgrade_binary() {
     err "替换二进制失败，已恢复旧版本"
   fi
 
+  ensure_low_port_caps
   if systemctl start "$SERVICE_NAME" && wait_service; then
     rm -f "$backup"
     ok "二进制升级完成"
